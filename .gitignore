@@ -1,0 +1,6 @@
+.agents
+app.env
+*.json
+*.exe
+go.mod
+go.sum
