@@ -1,4 +1,4 @@
-package stmp
+package repositories
 
 import (
 	"fmt"
@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-type Config struct {
+type SMTPConfig struct {
 	Host     string
 	Port     int
 	From     string
@@ -14,16 +14,24 @@ type Config struct {
 	Password string
 }
 
-func SendEmail(cfg Config, to, subject, body string) error {
-	addr := fmt.Sprintf("%s:%d", cfg.Host, cfg.Port)
-	msg := buildMessage(cfg.From, to, subject, body)
+type SMTPSender struct {
+	cfg SMTPConfig
+}
+
+func NewSMTPSender(cfg SMTPConfig) *SMTPSender {
+	return &SMTPSender{cfg: cfg}
+}
+
+func (s *SMTPSender) Send(to, subject, body string) error {
+	addr := fmt.Sprintf("%s:%d", s.cfg.Host, s.cfg.Port)
+	msg := buildMessage(s.cfg.From, to, subject, body)
 
 	var auth smtp.Auth
-	if cfg.Username != "" && cfg.Password != "" {
-		auth = smtp.PlainAuth("", cfg.Username, cfg.Password, cfg.Host)
+	if s.cfg.Username != "" && s.cfg.Password != "" {
+		auth = smtp.PlainAuth("", s.cfg.Username, s.cfg.Password, s.cfg.Host)
 	}
 
-	return smtp.SendMail(addr, auth, cfg.From, []string{to}, []byte(msg))
+	return smtp.SendMail(addr, auth, s.cfg.From, []string{to}, []byte(msg))
 }
 
 func buildMessage(from, to, subject, body string) string {
